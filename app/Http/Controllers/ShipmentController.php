@@ -83,12 +83,27 @@ class ShipmentController extends Controller
         if ($delayFilter === 'delayed') {
             $query->where('current_status', '!=', 'DELIVERED')
                 ->whereNotNull('expected_arrival')
-                ->where('expected_arrival', '<', now());
+                ->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereNotNull('estimated_arrival')
+                            ->whereColumn('estimated_arrival', '>', 'expected_arrival');
+                    })->orWhere(function ($sub) {
+                        $sub->whereNull('estimated_arrival')
+                            ->where('expected_arrival', '<', now());
+                    });
+                });
         } elseif ($delayFilter === 'ontime') {
             $query->where(function ($q) {
                 $q->where('current_status', 'DELIVERED')
                     ->orWhereNull('expected_arrival')
-                    ->orWhere('expected_arrival', '>=', now());
+                    ->orWhere(function ($sub) {
+                        $sub->whereNotNull('estimated_arrival')
+                            ->whereColumn('estimated_arrival', '<=', 'expected_arrival');
+                    })
+                    ->orWhere(function ($sub) {
+                        $sub->whereNull('estimated_arrival')
+                            ->where('expected_arrival', '>=', now());
+                    });
             });
         }
 
@@ -128,6 +143,8 @@ class ShipmentController extends Controller
             'volume' => 'nullable|numeric|min:0',
             'expected_departure' => 'nullable|date',
             'expected_arrival' => 'nullable|date|after_or_equal:expected_departure',
+            'estimated_arrival' => 'nullable|date',
+            'eta_change_reason' => 'nullable|string|max:255',
             'items' => 'nullable|array',
             'items.*.item_name' => 'required|string|max:255',
             'items.*.quantity' => 'required|integer|min:1',
@@ -158,12 +175,16 @@ class ShipmentController extends Controller
             'exceptions' => fn($q) => $q->latest('detected_at')
         ]);
 
-        // Evaluate ETA & delay status
-        $delayInfo = $this->etaService->evaluateDelay($shipment->expected_arrival);
+        // Evaluate ETA & delay status (comparing estimated_arrival with expected_arrival)
+        $delayInfo = $this->etaService->evaluateDelay(
+            $shipment->expected_arrival,
+            $shipment->estimated_arrival,
+            $shipment->current_status
+        );
 
         // Fetch live weather for destination or current position
-        $targetLat = $shipment->destination->latitude ?? -6.2088;
-        $targetLng = $shipment->destination->longitude ?? 106.8456;
+        $targetLat = $shipment->destination->latitude ?? 1.2847;
+        $targetLng = $shipment->destination->longitude ?? 103.8398;
         $weather = $this->externalService->getWeather((float)$targetLat, (float)$targetLng);
 
         $locations = Location::orderBy('name')->get();
@@ -195,6 +216,8 @@ class ShipmentController extends Controller
             'volume' => 'nullable|numeric|min:0',
             'expected_departure' => 'nullable|date',
             'expected_arrival' => 'nullable|date',
+            'estimated_arrival' => 'nullable|date',
+            'eta_change_reason' => 'nullable|string|max:255',
         ]);
 
         $this->shipmentService->updateShipment($shipment, $validated, $request->user()->id);

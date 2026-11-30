@@ -20,4 +20,20 @@ return [
     | Group Scenario Preset
     */
     'group_scenario' => env('CARGOTRACE_GROUP_SCENARIO', 'Group A'),
+
+    /*
+    | Allowed Southeast Asian (ASEAN) Countries for Regional Compliance
+    */
+    'allowed_countries' => [
+        'Indonesia',
+        'Singapore',
+        'Malaysia',
+        'Thailand',
+        'Vietnam',
+        'Philippines',
+        'Brunei',
+        'Cambodia',
+        'Laos',
+        'Myanmar',
+    ],
 ];

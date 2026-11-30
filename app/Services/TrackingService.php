@@ -53,13 +53,23 @@ class TrackingService
             ]);
 
             // Update shipment current status
-            $shipment->update([
+            $shipmentUpdate = [
                 'current_status' => $newStatus,
-            ]);
+            ];
 
-            // Check if this event causes or updates a delay
-            $delayInfo = $this->etaService->evaluateDelay($shipment->expected_arrival, $eventTime);
-            if ($delayInfo['is_delayed'] && $shipment->current_status !== 'DELIVERED') {
+            // If an updated estimated arrival or reason is passed
+            if (!empty($data['estimated_arrival'])) {
+                $shipmentUpdate['estimated_arrival'] = Carbon::parse($data['estimated_arrival']);
+            }
+            if (!empty($data['eta_change_reason'])) {
+                $shipmentUpdate['eta_change_reason'] = $data['eta_change_reason'];
+            }
+
+            $shipment->update($shipmentUpdate);
+
+            // Check if this event causes or updates a delay using estimated_arrival
+            $delayInfo = $this->etaService->evaluateDelay($shipment->expected_arrival, $shipment->estimated_arrival ?? $eventTime, $newStatus);
+            if ($delayInfo['is_delayed'] && $newStatus !== 'DELIVERED') {
                 $existingOpenDelay = $shipment->exceptions()
                     ->where(function ($q) {
                         $q->where('type', 'WEATHER_DELAY')

@@ -17,6 +17,35 @@
         <!-- Chart.js -->
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+        <!-- Tailwind CSS (CDN to guarantee custom classes render without manual node compile) -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        },
+                        colors: {
+                            matcha: {
+                                50: '#f4f8f3',
+                                100: '#e5f0e3',
+                                200: '#cce2c9',
+                                300: '#a7cea1',
+                                400: '#7eb675',
+                                500: '#5c9c52',
+                                600: '#467d3e',
+                                700: '#386333',
+                                800: '#2f4f2c',
+                                900: '#274225',
+                                950: '#122411',
+                            }
+                        }
+                    }
+                }
+            }
+        </script>
+
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -40,7 +69,7 @@
     </head>
     <body class="h-full bg-[#f8faf8] text-slate-800 antialiased flex flex-col">
         
-        <!-- Sidebar Navigation Component -->
+        <!-- Sidebar Navigation Component (Desktop & Mobile Drawer) -->
         @include('layouts.sidebar')
 
         <!-- Main Wrapper (Shifted right by 16rem/w-64 on desktop) -->
@@ -48,23 +77,15 @@
             
             <!-- Top App Bar / Breadcrumb / Actions -->
             <header class="bg-white/80 backdrop-blur-md border-b border-matcha-200 sticky top-0 z-30 shadow-xs">
-                <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-                    <div>
-                        @isset($header)
+                <div class="max-w-7xl mx-auto py-3.5 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+                    <div class="w-full">
+                        @if(View::hasSection('header'))
+                            @yield('header')
+                        @elseif(isset($header))
                             {{ $header }}
                         @else
                             <h1 class="text-xl font-bold text-slate-800">CargoTrace Visibility</h1>
-                        @endisset
-                    </div>
-
-                    <div class="hidden sm:flex items-center space-x-3">
-                        <span class="text-xs text-slate-400 font-medium">Logged in as:</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
-                            @if(Auth::user()->role === 'admin') bg-purple-100 text-purple-800
-                            @elseif(Auth::user()->role === 'operator') bg-blue-100 text-blue-800
-                            @else bg-matcha-100 text-matcha-800 @endif">
-                            {{ Auth::user()->name }} ({{ ucfirst(Auth::user()->role) }})
-                        </span>
+                        @endif
                     </div>
                 </div>
             </header>

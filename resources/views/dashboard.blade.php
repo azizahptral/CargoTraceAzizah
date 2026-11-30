@@ -8,18 +8,19 @@
             <h2 class="font-extrabold text-2xl text-slate-800 leading-tight">
                 {{ __('Control Tower Dashboard') }}
             </h2>
-            <p class="text-xs text-slate-500 mt-1">Real-time visibility, lifecycle KPIs, and exception monitoring across all routes.</p>
+            <p class="text-xs text-slate-500 mt-1">Real-time Southeast Asia maritime corridors, deterministic delay KPIs, and operational exceptions.</p>
         </div>
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2">
             @if(Auth::user()->canManageShipments())
-                <a href="{{ route('shipments.create') }}" class="inline-flex items-center px-4 py-2 bg-matcha-600 hover:bg-matcha-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                <a href="{{ route('reports.export') }}" class="inline-flex items-center px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl shadow-xs transition">
+                    <svg class="w-4 h-4 mr-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Export CSV
+                </a>
+                <a href="{{ route('shipments.create') }}" class="inline-flex items-center px-3.5 py-2 bg-matcha-600 hover:bg-matcha-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     New Shipment
                 </a>
             @endif
-            <a href="{{ route('shipments.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-matcha-300 hover:bg-matcha-50 text-matcha-800 text-sm font-semibold rounded-xl shadow-sm transition">
-                View All Shipments
-            </a>
         </div>
     </div>
 @endsection
@@ -75,7 +76,7 @@
         <div class="bg-white p-5 rounded-2xl border border-matcha-200 shadow-sm relative overflow-hidden">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Delayed</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Delayed Active</p>
                     <h3 class="text-3xl font-extrabold text-amber-600 mt-1">{{ $delayedCount }}</h3>
                 </div>
                 <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
@@ -100,6 +101,38 @@
         </div>
     </div>
 
+    <!-- Advanced Control Tower Operational Metrics Bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-matcha-200 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">KPI 1 &bull; On-Time Delivery Rate</div>
+            <div class="mt-2 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-matcha-700">{{ $onTimeDeliveryRate }}%</span>
+                <span class="text-xs text-slate-500">of completed consignments</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                <div class="bg-matcha-600 h-full rounded-full" style="width: {{ min(100, $onTimeDeliveryRate) }}%"></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-matcha-200 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">KPI 2 &bull; Avg Delay Duration</div>
+            <div class="mt-2 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-amber-600">{{ $avgDelayDuration }}h</span>
+                <span class="text-xs text-slate-500">per delayed consignment</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Calculated from ETA vs Expected Arrival SLA.</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-matcha-200 shadow-sm">
+            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">KPI 3 &bull; Exception Resolution Time</div>
+            <div class="mt-2 flex items-baseline space-x-2">
+                <span class="text-3xl font-black text-blue-600">{{ $avgResolutionTime }}h</span>
+                <span class="text-xs text-slate-500">average turnaround</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">From detection timestamp to resolved state.</p>
+        </div>
+    </div>
+
     <!-- Charts & Analytics Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Status Distribution Chart -->
@@ -116,14 +149,40 @@
             </div>
         </div>
 
+        <!-- Southeast Asia Shipments by Destination Country -->
+        <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm flex flex-col justify-between">
+            <div>
+                <h4 class="font-bold text-slate-800 text-base">Consignments by Destination Country</h4>
+                <p class="text-xs text-slate-500 mt-1">Regional distribution across Southeast Asian hubs</p>
+            </div>
+            <div class="space-y-3 my-auto py-4">
+                @forelse($countryBreakdown as $country => $cnt)
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                            <span class="text-slate-700">{{ $country }}</span>
+                            <span class="text-matcha-800 font-bold">{{ $cnt }} shipments</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-matcha-500 h-full rounded-full" style="width: {{ $totalShipments > 0 ? ($cnt / $totalShipments) * 100 : 0 }}%"></div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-slate-400 text-xs text-center py-6">No regional country data available.</p>
+                @endforelse
+            </div>
+            <div class="border-t border-slate-100 pt-3 text-xs text-slate-500 text-center">
+                Strict ASEAN Regional Route Validation Active.
+            </div>
+        </div>
+
         <!-- Active Exceptions & Alerts -->
-        <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
+        <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between">
-                    <h4 class="font-bold text-slate-800 text-base">Critical Exceptions & Incident Alerts</h4>
+                    <h4 class="font-bold text-slate-800 text-base">Critical Exceptions &amp; Alerts</h4>
                     <a href="{{ route('exceptions.index') }}" class="text-xs font-semibold text-matcha-700 hover:text-matcha-800">View All &rarr;</a>
                 </div>
-                <p class="text-xs text-slate-500 mt-1">Immediate intervention required to avoid supply chain delay penalty.</p>
+                <p class="text-xs text-slate-500 mt-1">Intervention required to avoid supply chain delay penalty.</p>
             </div>
 
             <div class="mt-4 divide-y divide-slate-100 overflow-y-auto max-h-64">
@@ -138,14 +197,13 @@
                                     {{ $exc->severity }}
                                 </span>
                                 <span class="font-bold text-sm text-slate-800">{{ str_replace('_', ' ', $exc->type) }}</span>
-                                <span class="text-xs text-slate-400">&bull; detected {{ $exc->detected_at->diffForHumans() }}</span>
                             </div>
                             <p class="text-xs text-slate-600">{{ $exc->description }}</p>
-                            <a href="{{ route('shipments.show', $exc->shipment_id) }}" class="text-xs text-matcha-700 hover:underline font-semibold">
+                            <a href="{{ route('shipments.show', $exc->shipment_id) }}" class="text-xs text-matcha-700 hover:underline font-semibold block">
                                 Shipment: {{ $exc->shipment->shipment_number ?? '#' . $exc->shipment_id }}
                             </a>
                         </div>
-                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full 
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full 
                             @if($exc->status === 'OPEN') bg-red-50 text-red-600 border border-red-200
                             @elseif($exc->status === 'INVESTIGATING') bg-amber-50 text-amber-600 border border-amber-200
                             @else bg-green-50 text-green-600 border border-green-200 @endif">
@@ -154,14 +212,13 @@
                     </div>
                 @empty
                     <div class="py-8 text-center text-slate-400 text-sm">
-                        No active exceptions detected. All operations are running smoothly!
+                        No active exceptions detected.
                     </div>
                 @endforelse
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span>Deterministic delay rules: &gt;6h MEDIUM, &gt;24h HIGH</span>
-                <span class="text-matcha-700 font-semibold">Automated Rule Engine Active</span>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 text-center">
+                Configured: Low &le; 6h, Med &le; 24h, High &gt; 24h
             </div>
         </div>
     </div>
@@ -171,7 +228,7 @@
         <div class="p-5 border-b border-matcha-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
                 <h4 class="font-bold text-slate-800 text-base">Recent Shipments Activity</h4>
-                <p class="text-xs text-slate-500">Overview of the latest global consignments and their milestones</p>
+                <p class="text-xs text-slate-500">Overview of the latest Southeast Asian consignments and their milestones</p>
             </div>
             <a href="{{ route('shipments.index') }}" class="text-xs font-bold text-matcha-700 hover:text-matcha-800">
                 Browse Complete Directory &rarr;
@@ -205,8 +262,8 @@
                                 <div class="text-[10px] text-slate-400">Code: {{ $s->carrier->code ?? '-' }}</div>
                             </td>
                             <td class="py-3.5 px-4">
-                                <div class="font-semibold text-slate-700">{{ $s->origin->name ?? '-' }}</div>
-                                <div class="text-[10px] text-slate-400">&darr; to {{ $s->destination->name ?? '-' }}</div>
+                                <div class="font-semibold text-slate-700">{{ $s->origin->name ?? '-' }} ({{ $s->origin->country }})</div>
+                                <div class="text-[10px] text-slate-400">&darr; to {{ $s->destination->name ?? '-' }} ({{ $s->destination->country }})</div>
                             </td>
                             <td class="py-3.5 px-4">
                                 <span class="truncate block max-w-xs">{{ $s->cargo_type }}</span>
@@ -223,11 +280,15 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4">
+                                @php
+                                    $targetEta = $s->estimated_arrival ?? now();
+                                    $isLate = ($s->current_status !== 'DELIVERED') && $s->expected_arrival && $targetEta->gt($s->expected_arrival);
+                                @endphp
                                 @if($s->expected_arrival)
-                                    <div>ETA: {{ $s->expected_arrival->format('d M Y') }}</div>
-                                    @if($s->current_status !== 'DELIVERED' && $s->expected_arrival->lt(now()))
+                                    <div>ETA: {{ ($s->estimated_arrival ?? $s->expected_arrival)->format('d M Y') }}</div>
+                                    @if($isLate)
                                         <span class="inline-flex items-center text-[10px] text-rose-600 font-bold">
-                                            &bull; Delayed by {{ round(now()->diffInMinutes($s->expected_arrival)/60, 1) }}h
+                                            &bull; Delayed by {{ round($s->expected_arrival->diffInMinutes($targetEta)/60, 1) }}h
                                         </span>
                                     @else
                                         <span class="text-[10px] text-matcha-700 font-semibold">&bull; On schedule</span>

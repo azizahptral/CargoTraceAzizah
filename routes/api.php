@@ -27,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/shipments/{id}/exceptions', [ShipmentApiController::class, 'getExceptions']);
     Route::post('/shipments/{id}/exceptions', [ShipmentApiController::class, 'postExceptions']);
     Route::patch('/exceptions/{id}', [ShipmentApiController::class, 'patchException']);
+    Route::delete('/exceptions/{id}', [ShipmentApiController::class, 'deleteException']);
 
     // Carriers & Locations
     Route::get('/carriers', [ShipmentApiController::class, 'getCarriers']);

@@ -8,14 +8,20 @@ use App\Http\Controllers\ExceptionController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PublicTrackingController;
+use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\CurrencyConverterController;
 use Illuminate\Support\Facades\Route;
 
+// Public Homepage & Public Resi Tracking (Without Login)
 Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
     return view('welcome');
 })->name('home');
+
+Route::get('/track', [PublicTrackingController::class, 'index'])->name('public.track');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -41,6 +47,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
+    // Export Reports (Operator & Admin)
+    Route::get('/reports/export', [ReportExportController::class, 'exportCsv'])->name('reports.export');
+
+    // Currency Converter Tool (ASEAN Freight & Terminal Tariffs)
+    Route::get('/currency', [CurrencyConverterController::class, 'index'])->name('currency.index');
 
     // Master Data & User Administration (Admin Only)
     Route::middleware('role:admin')->group(function () {

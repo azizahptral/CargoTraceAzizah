@@ -37,29 +37,29 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Origin Port *</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Origin Port (Southeast Asia) *</label>
                     <select name="origin_id" required class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
                         @foreach($locations as $loc)
                             <option value="{{ $loc->id }}" {{ old('origin_id', $shipment->origin_id) == $loc->id ? 'selected' : '' }}>
-                                {{ $loc->name }} ({{ $loc->city }})
+                                {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Destination Port *</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Destination Port (Southeast Asia) *</label>
                     <select name="destination_id" required class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
                         @foreach($locations as $loc)
                             <option value="{{ $loc->id }}" {{ old('destination_id', $shipment->destination_id) == $loc->id ? 'selected' : '' }}>
-                                {{ $loc->name }} ({{ $loc->city }})
+                                {{ $loc->name }} ({{ $loc->city }}, {{ $loc->country }})
                             </option>
                         @endforeach
                     </select>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Gross Weight (kg)</label>
                     <input type="number" step="0.01" name="weight" value="{{ old('weight', $shipment->weight) }}" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
@@ -76,8 +76,18 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Arrival</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Arrival (SLA)</label>
                     <input type="datetime-local" name="expected_arrival" value="{{ old('expected_arrival', $shipment->expected_arrival ? $shipment->expected_arrival->format('Y-m-d\TH:i') : '') }}" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Estimated Arrival (ETA)</label>
+                    <input type="datetime-local" name="estimated_arrival" value="{{ old('estimated_arrival', $shipment->estimated_arrival ? $shipment->estimated_arrival->format('Y-m-d\TH:i') : '') }}" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Reason for ETA Change</label>
+                    <input type="text" name="eta_change_reason" value="{{ old('eta_change_reason', $shipment->eta_change_reason) }}" placeholder="e.g. Typhoon / Berth queue" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
                 </div>
             </div>
 

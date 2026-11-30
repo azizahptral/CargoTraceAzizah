@@ -23,8 +23,12 @@
             </h2>
         </div>
         <div class="flex items-center space-x-2">
+            <a href="{{ route('public.track', ['shipment_number' => $shipment->shipment_number]) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-matcha-50 border border-matcha-300 hover:bg-matcha-100 text-matcha-800 text-xs font-semibold rounded-xl transition">
+                <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                Public View
+            </a>
             @if(Auth::user()->canManageShipments())
-                <a href="{{ route('shipments.edit', $shipment) }}" class="inline-flex items-center px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl shadow-sm transition">
+                <a href="{{ route('shipments.edit', $shipment) }}" class="inline-flex items-center px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl shadow-xs transition">
                     Edit Details
                 </a>
             @endif
@@ -32,7 +36,7 @@
                 <form action="{{ route('shipments.destroy', $shipment) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this shipment?');">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 text-xs font-semibold rounded-xl shadow-sm transition">
+                    <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 text-xs font-semibold rounded-xl shadow-xs transition">
                         Delete
                     </button>
                 </form>
@@ -48,7 +52,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Route & Carrier summary -->
         <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
-            <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">Journey Overview</h4>
+            <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">Journey Overview (Southeast Asia)</h4>
             
             <div class="flex items-center justify-between">
                 <div>
@@ -58,7 +62,7 @@
                 </div>
                 <div class="text-center px-3">
                     <svg class="w-6 h-6 text-matcha-600 mx-auto transform rotate-90 sm:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                    <span class="text-[10px] text-slate-400 font-medium">Ocean Route</span>
+                    <span class="text-[10px] text-slate-400 font-medium">ASEAN Feeder</span>
                 </div>
                 <div class="text-right">
                     <span class="text-[10px] uppercase font-semibold text-slate-400">Destination</span>
@@ -73,28 +77,35 @@
             </div>
         </div>
 
-        <!-- Schedule & Delay Engine Analysis -->
-        <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
-            <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">ETA & Delay Engine</h4>
+        <!-- Schedule & Accurate Delay Engine (Expected vs Estimated Arrival) -->
+        <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-3">
+            <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">Accurate ETA &amp; Delay Engine</h4>
             
-            <div class="space-y-2 text-xs">
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Expected Departure:</span>
-                    <span class="font-semibold text-slate-800">{{ $shipment->expected_departure ? $shipment->expected_departure->format('d M Y H:i') : '-' }}</span>
-                </div>
+            <div class="space-y-1.5 text-xs">
                 <div class="flex justify-between">
                     <span class="text-slate-500">Expected Arrival (SLA):</span>
-                    <span class="font-semibold text-slate-800">{{ $shipment->expected_arrival ? $shipment->expected_arrival->format('d M Y H:i') : '-' }}</span>
+                    <span class="font-bold text-slate-800">{{ $shipment->expected_arrival ? $shipment->expected_arrival->format('d M Y H:i') : '-' }}</span>
                 </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500">Estimated Arrival (ETA):</span>
+                    <span class="font-bold text-slate-800">
+                        {{ $shipment->estimated_arrival ? $shipment->estimated_arrival->format('d M Y H:i') : ($shipment->expected_arrival ? $shipment->expected_arrival->format('d M Y H:i') : '-') }}
+                    </span>
+                </div>
+                @if($shipment->eta_change_reason)
+                    <div class="text-[11px] text-slate-500 italic bg-slate-50 p-1.5 rounded-lg border border-slate-100">
+                        Reason: {{ $shipment->eta_change_reason }}
+                    </div>
+                @endif
             </div>
 
             <!-- Delay evaluation box -->
             <div class="p-3 rounded-xl 
-                @if($delayInfo['is_delayed'] && $shipment->current_status !== 'DELIVERED') bg-rose-50 border border-rose-200 text-rose-800
+                @if($delayInfo['is_delayed']) bg-rose-50 border border-rose-200 text-rose-800
                 @else bg-matcha-50 border border-matcha-200 text-matcha-900 @endif">
                 <div class="flex items-center space-x-2">
                     <span class="font-bold text-xs uppercase">
-                        Status: {{ ($delayInfo['is_delayed'] && $shipment->current_status !== 'DELIVERED') ? 'DELAY DETECTED (' . $delayInfo['severity'] . ')' : 'ON SCHEDULE' }}
+                        {{ $delayInfo['is_delayed'] ? 'DELAY DETECTED (' . $delayInfo['severity'] . ')' : 'ON SCHEDULE' }}
                     </span>
                 </div>
                 <p class="text-[11px] mt-1">{{ $delayInfo['description'] }}</p>
@@ -105,38 +116,38 @@
         <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
                 <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">Destination Weather</h4>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-matcha-100 text-matcha-800 font-semibold">External API</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-matcha-100 text-matcha-800 font-semibold">Live External API</span>
             </div>
             
             <div class="flex items-center justify-between py-2">
                 <div>
                     <p class="text-3xl font-extrabold text-slate-800">{{ $weather['temperature'] ?? 'N/A' }}</p>
-                    <p class="text-xs text-slate-500">{{ $shipment->destination->name }}</p>
+                    <p class="text-xs text-slate-500">{{ $shipment->destination->name }} ({{ $shipment->destination->country }})</p>
                 </div>
                 <div class="text-right text-xs text-slate-600 space-y-1">
                     <div>Windspeed: <strong>{{ $weather['windspeed'] ?? 'N/A' }}</strong></div>
-                    <div>API Source: <span class="text-matcha-700 font-semibold">Open-Meteo API</span></div>
+                    <div>Source: <span class="text-matcha-700 font-semibold">Open-Meteo API</span></div>
                 </div>
             </div>
             <div class="border-t border-slate-100 pt-2 text-[10px] text-slate-400">
-                Weather integration is strictly advisory for port berth conditions.
+                Advisory port berth wind and temperature conditions.
             </div>
         </div>
     </div>
 
-    <!-- Interactive Leaflet Map -->
+    <!-- Complete Route Visualization (Origin, Checkpoints, & Destination) -->
     <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-                <h4 class="font-bold text-slate-800 text-base">Interactive Transit Map (Leaflet.js + OpenStreetMap)</h4>
-                <p class="text-xs text-slate-500">Live coordinates plotted from origin, historical checkpoints, and destination.</p>
+                <h4 class="font-bold text-slate-800 text-base">Route Visualization: Origin &rarr; Waypoints &rarr; Destination</h4>
+                <p class="text-xs text-slate-500">Connecting maritime corridor through Southeast Asian waters with latest checkpoint status.</p>
             </div>
             <div class="text-xs text-slate-400">
-                &copy; OpenStreetMap contributors
+                Map data: &copy; OpenStreetMap contributors
             </div>
         </div>
         
-        <div id="shipmentMap" class="w-full h-80 rounded-xl border border-slate-200 z-10"></div>
+        <div id="shipmentMap" class="w-full rounded-xl border border-slate-200 z-10" style="height: 380px; min-height: 380px;"></div>
     </div>
 
     <!-- Timeline & Events + Checkpoint Addition -->
@@ -145,8 +156,8 @@
         <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm lg:col-span-2 space-y-6">
             <div class="flex items-center justify-between">
                 <div>
-                    <h4 class="font-bold text-slate-800 text-base">Tracking Timeline (Audit Trail)</h4>
-                    <p class="text-xs text-slate-500">Chronological checkpoint history. Historical events are never overwritten.</p>
+                    <h4 class="font-bold text-slate-800 text-base">Tracking Timeline (Immutable Audit Trail)</h4>
+                    <p class="text-xs text-slate-500">Historical checkpoints are permanently retained; events are never overwritten.</p>
                 </div>
                 <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-matcha-100 text-matcha-800">
                     {{ $shipment->trackingEvents->count() }} Checkpoints
@@ -174,7 +185,7 @@
                                 @if($event->latitude && $event->longitude)
                                     <span>GPS: {{ $event->latitude }}, {{ $event->longitude }}</span>
                                 @endif
-                                <span>Logged by: {{ $event->user->name ?? 'System' }}</span>
+                                <span>Recorded by: {{ $event->user->name ?? 'System' }}</span>
                             </div>
                         </div>
                     </div>
@@ -189,11 +200,11 @@
         <!-- Add Tracking Event / Exceptions (1 col) -->
         <div class="space-y-6">
             @if(Auth::user()->canManageShipments() && !in_array($shipment->current_status, ['DELIVERED', 'CANCELLED']))
-                <!-- Add Checkpoint Form -->
+                <!-- Add Checkpoint Form with ETA Adjustment -->
                 <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
                     <div>
                         <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-matcha-700">Add Tracking Checkpoint</h4>
-                        <p class="text-xs text-slate-500">Record lifecycle transition with business validation</p>
+                        <p class="text-xs text-slate-500">Record milestone &amp; update ETA if vessel is delayed</p>
                     </div>
 
                     <form method="POST" action="{{ route('tracking.store', $shipment) }}" class="space-y-3">
@@ -211,9 +222,12 @@
                                     <option value="IN_TRANSIT">IN_TRANSIT</option>
                                 @elseif($shipment->current_status === 'IN_TRANSIT')
                                     <option value="CUSTOMS_HOLD">CUSTOMS_HOLD</option>
+                                    <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
                                     <option value="DELIVERED">DELIVERED</option>
                                 @elseif($shipment->current_status === 'CUSTOMS_HOLD')
                                     <option value="IN_TRANSIT">IN_TRANSIT</option>
+                                    <option value="DELIVERED">DELIVERED</option>
+                                @elseif($shipment->current_status === 'OUT_FOR_DELIVERY')
                                     <option value="DELIVERED">DELIVERED</option>
                                 @else
                                     <option value="{{ $shipment->current_status }}">{{ $shipment->current_status }}</option>
@@ -223,7 +237,7 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Checkpoint Location Name</label>
-                            <input type="text" name="location_name" required placeholder="e.g. Singapore PSA Terminal" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
+                            <input type="text" name="location_name" required placeholder="e.g. Singapore PSA Anchorage" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
                         </div>
 
                         <div class="grid grid-cols-2 gap-2">
@@ -238,13 +252,23 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Timestamp</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Timestamp *</label>
                             <input type="datetime-local" name="event_time" value="{{ now()->format('Y-m-d\TH:i') }}" required class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
                         </div>
 
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Update Estimated Arrival (ETA) (Optional)</label>
+                            <input type="datetime-local" name="estimated_arrival" value="{{ $shipment->estimated_arrival ? $shipment->estimated_arrival->format('Y-m-d\TH:i') : '' }}" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
+                        </div>
+
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Description</label>
-                            <textarea name="description" rows="2" placeholder="Customs clearance completed, container scanned..." class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500"></textarea>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Reason for ETA Change</label>
+                            <input type="text" name="eta_change_reason" placeholder="e.g. Malacca Strait dense traffic queue (+8h)" class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Checkpoint Notes</label>
+                            <textarea name="description" rows="2" placeholder="Customs clearance completed, vessel departed..." class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500"></textarea>
                         </div>
 
                         <button type="submit" class="w-full bg-matcha-600 hover:bg-matcha-700 text-white font-semibold text-xs py-2 px-4 rounded-xl shadow-sm transition">
@@ -257,7 +281,7 @@
                 <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
                     <div>
                         <h4 class="font-bold text-slate-800 text-sm uppercase tracking-wider text-rose-600">Raise Exception Incident</h4>
-                        <p class="text-xs text-slate-500">Log delay, damage, customs holds, or misroute</p>
+                        <p class="text-xs text-slate-500">Log customs holds, weather delays, damage, or misroutes</p>
                     </div>
 
                     <form method="POST" action="{{ route('exceptions.store', $shipment) }}" class="space-y-3">
@@ -290,7 +314,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Incident Cause</label>
                             <textarea name="description" required rows="2" placeholder="Cause of incident..." class="w-full text-xs rounded-xl border-slate-300 focus:border-matcha-500 focus:ring-matcha-500"></textarea>
                         </div>
 
@@ -342,7 +366,7 @@
 
     <!-- Cargo Manifest & Items Table -->
     <div class="bg-white p-6 rounded-2xl border border-matcha-200 shadow-sm space-y-4">
-        <h4 class="font-bold text-slate-800 text-base">Cargo Manifest & Items</h4>
+        <h4 class="font-bold text-slate-800 text-base">Cargo Manifest &amp; Items</h4>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-xs text-slate-600">
                 <thead class="bg-matcha-50/70 font-bold text-slate-700 uppercase tracking-wider text-[11px]">
@@ -375,72 +399,85 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Collect coordinates
-        const points = [];
-        
-        // Origin
-        @if($shipment->origin && $shipment->origin->latitude && $shipment->origin->longitude)
-            points.push({
-                lat: {{ $shipment->origin->latitude }},
-                lng: {{ $shipment->origin->longitude }},
-                label: 'Origin: {{ addslashes($shipment->origin->name) }}',
-                isEndpoint: true
-            });
-        @endif
+    (function initMap() {
+        function run() {
+            const container = document.getElementById('shipmentMap');
+            if (!container || typeof L === 'undefined') return;
 
-        // Historical Events
-        @foreach($shipment->trackingEvents->sortBy('event_time') as $evt)
-            @if($evt->latitude && $evt->longitude)
+            const points = [];
+            
+            // Origin
+            @if($shipment->origin && $shipment->origin->latitude && $shipment->origin->longitude)
                 points.push({
-                    lat: {{ $evt->latitude }},
-                    lng: {{ $evt->longitude }},
-                    label: 'Checkpoint: {{ addslashes($evt->status) }} at {{ addslashes($evt->location_name ?? "") }} ({{ $evt->event_time->format("d M H:i") }})',
-                    isEndpoint: false
+                    lat: {{ $shipment->origin->latitude }},
+                    lng: {{ $shipment->origin->longitude }},
+                    label: 'Origin: {{ addslashes($shipment->origin->name) }} ({{ $shipment->origin->country }})',
+                    isEndpoint: true
                 });
             @endif
-        @endforeach
 
-        // Destination
-        @if($shipment->destination && $shipment->destination->latitude && $shipment->destination->longitude)
-            points.push({
-                lat: {{ $shipment->destination->latitude }},
-                lng: {{ $shipment->destination->longitude }},
-                label: 'Destination: {{ addslashes($shipment->destination->name) }}',
-                isEndpoint: true
-            });
-        @endif
+            // Historical Events
+            @foreach($shipment->trackingEvents->sortBy('event_time') as $evt)
+                @if($evt->latitude && $evt->longitude)
+                    points.push({
+                        lat: {{ $evt->latitude }},
+                        lng: {{ $evt->longitude }},
+                        label: 'Checkpoint: {{ addslashes($evt->status) }} at {{ addslashes($evt->location_name ?? "") }} ({{ $evt->event_time->format("d M H:i") }})',
+                        isEndpoint: false
+                    });
+                @endif
+            @endforeach
 
-        if (points.length > 0) {
-            const map = L.map('shipmentMap').setView([points[0].lat, points[0].lng], 4);
+            // Destination
+            @if($shipment->destination && $shipment->destination->latitude && $shipment->destination->longitude)
+                points.push({
+                    lat: {{ $shipment->destination->latitude }},
+                    lng: {{ $shipment->destination->longitude }},
+                    label: 'Destination: {{ addslashes($shipment->destination->name) }} ({{ $shipment->destination->country }})',
+                    isEndpoint: true
+                });
+            @endif
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 18,
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }).addTo(map);
+            if (points.length > 0) {
+                const map = L.map('shipmentMap').setView([points[0].lat, points[0].lng], 5);
 
-            const latlngs = [];
-
-            points.forEach((p, idx) => {
-                latlngs.push([p.lat, p.lng]);
-                const marker = L.marker([p.lat, p.lng]).addTo(map);
-                marker.bindPopup(`<strong>${p.label}</strong>`);
-                if (idx === points.length - 1) {
-                    marker.openPopup();
-                }
-            });
-
-            if (latlngs.length > 1) {
-                const polyline = L.polyline(latlngs, {
-                    color: '#467d3e', // Matcha Dark Green
-                    weight: 4,
-                    opacity: 0.8,
-                    dashArray: '6, 8'
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 18,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
 
-                map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+                const latlngs = [];
+
+                points.forEach((p, idx) => {
+                    latlngs.push([p.lat, p.lng]);
+                    const marker = L.marker([p.lat, p.lng]).addTo(map);
+                    marker.bindPopup(`<strong>${p.label}</strong>`);
+                    if (idx === points.length - 1) {
+                        marker.openPopup();
+                    }
+                });
+
+                if (latlngs.length > 1) {
+                    const polyline = L.polyline(latlngs, {
+                        color: '#467d3e', // Matcha Green
+                        weight: 4,
+                        opacity: 0.85,
+                        dashArray: '6, 8'
+                    }).addTo(map);
+
+                    map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+                }
+
+                // Invalidate size in case of container render delays
+                setTimeout(() => { map.invalidateSize(); }, 250);
             }
         }
-    });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', run);
+        } else {
+            run();
+        }
+    })();
 </script>
 @endpush

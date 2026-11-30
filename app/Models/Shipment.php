@@ -20,6 +20,8 @@ class Shipment extends Model
         'volume',
         'expected_departure',
         'expected_arrival',
+        'estimated_arrival',
+        'eta_change_reason',
         'current_status',
     ];
 
@@ -28,6 +30,7 @@ class Shipment extends Model
         return [
             'expected_departure' => 'datetime',
             'expected_arrival' => 'datetime',
+            'estimated_arrival' => 'datetime',
             'weight' => 'decimal:2',
             'volume' => 'decimal:2',
         ];

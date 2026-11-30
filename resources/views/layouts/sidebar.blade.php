@@ -1,11 +1,9 @@
 <!-- Desktop Sidebar (Fixed Left) -->
 <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-matcha-200 z-50">
     <!-- Brand / Logo Area -->
-    <div class="h-20 flex items-center px-6 border-b border-matcha-100">
+    <div class="h-20 flex items-center px-5 border-b border-matcha-100">
         <a href="{{ route('dashboard') }}" class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-xl bg-matcha-600 text-white flex items-center justify-center shadow-md shadow-matcha-600/20 font-black text-lg">
-                CT
-            </div>
+            <img src="{{ asset('images/logo.png') }}" alt="CargoTrace Logo" class="h-10 w-auto object-contain">
             <div class="flex flex-col">
                 <span class="font-extrabold text-base text-slate-800 tracking-tight leading-tight">Cargo<span class="text-matcha-600">Trace</span></span>
                 <span class="text-[9px] text-matcha-700 font-bold uppercase tracking-wider">Visibility & Tracking</span>
@@ -43,6 +41,14 @@
                     Exceptions
                 </a>
 
+                <!-- Currency Tools (New Feature from revisi.txt) -->
+                <a href="{{ route('currency.index') }}" 
+                   class="flex items-center px-3 py-2.5 rounded-xl text-xs font-semibold transition
+                   {{ request()->routeIs('currency.*') ? 'bg-matcha-100 text-matcha-900 border border-matcha-300 shadow-sm' : 'text-slate-600 hover:bg-matcha-50 hover:text-matcha-800' }}">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('currency.*') ? 'text-matcha-700' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Currency Tools
+                </a>
+
                 <!-- Notifications -->
                 <a href="{{ route('notifications.index') }}" 
                    class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition
@@ -56,6 +62,13 @@
                             {{ Auth::user()->unreadNotifications->count() }}
                         </span>
                     @endif
+                </a>
+
+                <!-- Public Tracking Link -->
+                <a href="{{ route('public.track') }}" target="_blank"
+                   class="flex items-center px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-matcha-50 hover:text-matcha-800 transition">
+                    <svg class="w-5 h-5 mr-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    Public Tracking Portal
                 </a>
             </div>
         </div>
@@ -134,9 +147,7 @@
 <div x-data="{ mobileOpen: false }" class="lg:hidden bg-white border-b border-matcha-200 sticky top-0 z-40">
     <div class="flex items-center justify-between px-4 h-16">
         <div class="flex items-center space-x-2">
-            <div class="w-9 h-9 rounded-xl bg-matcha-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
-                CT
-            </div>
+            <img src="{{ asset('images/logo.png') }}" alt="CargoTrace Logo" class="h-8 w-auto object-contain">
             <span class="font-extrabold text-slate-900">Cargo<span class="text-matcha-600">Trace</span></span>
         </div>
 
@@ -156,10 +167,16 @@
 
     <!-- Mobile Drawer -->
     <div x-show="mobileOpen" class="border-t border-matcha-200 px-4 py-3 space-y-1 bg-white">
+        <div class="px-3 py-2 border-b border-slate-100 mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">{{ Auth::user()->name }}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded font-extrabold uppercase bg-matcha-100 text-matcha-900">{{ Auth::user()->role }}</span>
+        </div>
         <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Dashboard</a>
         <a href="{{ route('shipments.index') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Shipments</a>
         <a href="{{ route('exceptions.index') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Exceptions</a>
+        <a href="{{ route('currency.index') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Currency Tools</a>
         <a href="{{ route('notifications.index') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Notifications</a>
+        <a href="{{ route('public.track') }}" target="_blank" class="block px-3 py-2 rounded-lg text-xs font-semibold text-matcha-700 hover:bg-matcha-50">Public Tracking Portal</a>
         @if(Auth::user()->isAdmin())
             <a href="{{ route('admin.users.index') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Users & Roles</a>
             <a href="{{ route('admin.carriers') }}" class="block px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-matcha-50">Carriers</a>

@@ -98,6 +98,8 @@ class ShipmentApiController extends Controller
             'volume' => 'nullable|numeric|min:0',
             'expected_departure' => 'nullable|date',
             'expected_arrival' => 'nullable|date|after_or_equal:expected_departure',
+            'estimated_arrival' => 'nullable|date',
+            'eta_change_reason' => 'nullable|string|max:255',
             'items' => 'nullable|array',
             'items.*.item_name' => 'required|string',
             'items.*.quantity' => 'required|integer|min:1',
@@ -122,7 +124,7 @@ class ShipmentApiController extends Controller
             return response()->json(['message' => 'Forbidden. This shipment does not belong to you.'], 403);
         }
 
-        $delay = $this->etaService->evaluateDelay($shipment->expected_arrival);
+        $delay = $this->etaService->evaluateDelay($shipment->expected_arrival, $shipment->estimated_arrival, $shipment->current_status);
 
         return response()->json([
             'shipment' => $shipment,
@@ -147,6 +149,8 @@ class ShipmentApiController extends Controller
             'volume' => 'nullable|numeric|min:0',
             'expected_departure' => 'nullable|date',
             'expected_arrival' => 'nullable|date',
+            'estimated_arrival' => 'nullable|date',
+            'eta_change_reason' => 'nullable|string|max:255',
         ]);
 
         $shipment = $this->shipmentService->updateShipment($shipment, $validated, $request->user()->id);
@@ -203,6 +207,8 @@ class ShipmentApiController extends Controller
             'location_id' => 'nullable|exists:locations,id',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
+            'estimated_arrival' => 'nullable|date',
+            'eta_change_reason' => 'nullable|string',
             'description' => 'nullable|string',
         ]);
 
@@ -271,6 +277,18 @@ class ShipmentApiController extends Controller
             'message' => 'Exception updated',
             'data' => $exception,
         ]);
+    }
+
+    public function deleteException(Request $request, $id)
+    {
+        if (! $request->user()->isAdmin()) {
+            return response()->json(['message' => 'Unauthorized. Admin only.'], 403);
+        }
+
+        $exception = ShipmentException::findOrFail($id);
+        $exception->delete();
+
+        return response()->json(['message' => 'Exception deleted successfully']);
     }
 
     // Carriers API
