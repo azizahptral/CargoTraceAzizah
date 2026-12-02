@@ -51,8 +51,9 @@ Route::middleware(['auth'])->group(function () {
     // Export Reports (Operator & Admin)
     Route::get('/reports/export', [ReportExportController::class, 'exportCsv'])->name('reports.export');
 
-    // Currency Converter Tool (ASEAN Freight & Terminal Tariffs)
+    // Currency Converter & Regional Weather Ping Tool (Accessible to all authenticated users)
     Route::get('/currency', [CurrencyConverterController::class, 'index'])->name('currency.index');
+    Route::get('/currency/weather-ping', [CurrencyConverterController::class, 'weatherPing'])->name('currency.weather-ping');
 
     // Master Data & User Administration (Admin Only)
     Route::middleware('role:admin')->group(function () {
