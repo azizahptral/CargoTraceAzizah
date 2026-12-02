@@ -91,17 +91,45 @@ class UserManagementController extends Controller
             return back()->with('error', 'You cannot delete your own account.');
         }
 
-        $userName = $user->name;
-        $user->delete();
+        // Check if user is associated with any shipments as customer
+        $activeShipmentCount = \App\Models\Shipment::where('customer_id', $user->id)->count();
+        if ($activeShipmentCount > 0) {
+            return back()->with('error', "Cannot delete {$user->name} because this user is assigned as the customer for {$activeShipmentCount} active shipment(s). Reassign or remove their shipments first.");
+        }
 
-        AuditLog::create([
-            'user_id' => $request->user()->id,
-            'action' => 'DELETE_USER',
-            'entity_type' => User::class,
-            'entity_id' => $user->id,
-            'description' => "Admin deleted user {$userName}",
-        ]);
+        try {
+            $userName = $user->name;
+            $userRole = $user->role;
 
-        return back()->with('success', "User {$userName} has been removed.");
+            // Remove associated tokens if any
+            if (method_exists($user, 'tokens')) {
+                $user->tokens()->delete();
+            }
+
+            // Remove unread notifications for this user
+            if (method_exists($user, 'notifications')) {
+                $user->notifications()->delete();
+            }
+
+            // Nullify created_by in shipments created by this user
+            \App\Models\Shipment::where('created_by', $user->id)->update(['created_by' => null]);
+
+            // Nullify user_id in tracking events created by this user
+            \App\Models\TrackingEvent::where('user_id', $user->id)->update(['user_id' => null]);
+
+            $user->delete();
+
+            AuditLog::create([
+                'user_id' => $request->user()->id,
+                'action' => 'DELETE_USER',
+                'entity_type' => User::class,
+                'entity_id' => $user->id,
+                'description' => "Admin deleted user {$userName} ({$userRole})",
+            ]);
+
+            return back()->with('success', "User {$userName} has been removed successfully.");
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to delete user: ' . $e->getMessage());
+        }
     }
 }

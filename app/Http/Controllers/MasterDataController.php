@@ -24,8 +24,28 @@ class MasterDataController extends Controller
             'phone' => 'nullable|string|max:50',
         ]);
 
-        Carrier::create($validated);
-        return back()->with('success', "Carrier {$validated['name']} registered.");
+        try {
+            $carrier = Carrier::create([
+                'name' => trim($validated['name']),
+                'code' => strtoupper(trim($validated['code'])),
+                'contact_email' => $validated['contact_email'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+            ]);
+
+            if (auth()->check()) {
+                AuditLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'CREATE_CARRIER',
+                    'entity_type' => Carrier::class,
+                    'entity_id' => $carrier->id,
+                    'description' => "Admin registered carrier {$carrier->name} ({$carrier->code})",
+                ]);
+            }
+
+            return redirect()->route('admin.carriers')->with('success', "Carrier {$carrier->name} successfully registered.");
+        } catch (\Exception $e) {
+            return redirect()->route('admin.carriers')->with('error', 'Failed to register carrier: ' . $e->getMessage());
+        }
     }
 
     public function locationsIndex()
@@ -44,8 +64,29 @@ class MasterDataController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
         ]);
 
-        Location::create($validated);
-        return back()->with('success', "Location {$validated['name']} added.");
+        try {
+            $location = Location::create([
+                'name' => trim($validated['name']),
+                'city' => trim($validated['city'] ?? ''),
+                'country' => trim($validated['country'] ?? ''),
+                'latitude' => $validated['latitude'],
+                'longitude' => $validated['longitude'],
+            ]);
+
+            if (auth()->check()) {
+                AuditLog::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'CREATE_LOCATION',
+                    'entity_type' => Location::class,
+                    'entity_id' => $location->id,
+                    'description' => "Admin added location {$location->name} ({$location->country})",
+                ]);
+            }
+
+            return redirect()->route('admin.locations')->with('success', "Location {$location->name} added successfully.");
+        } catch (\Exception $e) {
+            return redirect()->route('admin.locations')->with('error', 'Failed to add location: ' . $e->getMessage());
+        }
     }
 
     public function auditLogsIndex()
